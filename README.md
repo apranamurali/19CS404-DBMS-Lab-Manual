@@ -1,307 +1,166 @@
-# Experiment 2: DDL Commands
-## NAME: M.APARNA
-## REG NO:212223220008
-## AIM
-To study and implement DDL commands and different types of constraints.
+# ER Diagram Workshop – Submission Template
 
-## THEORY
+## Objective
+To understand and apply ER modeling concepts by creating ER diagrams for real-world applications.
 
-### 1. CREATE
-Used to create a new relation (table).
+## Purpose
+Gain hands-on experience in designing ER diagrams that represent database structure including entities, relationships, attributes, and constraints.
 
-**Syntax:**
-```sql
-CREATE TABLE (
-  field_1 data_type(size),
-  field_2 data_type(size),
-  ...
-);
-```
-### 2. ALTER
-Used to add, modify, drop, or rename fields in an existing relation.
-(a) ADD
-```sql
-ALTER TABLE std ADD (Address CHAR(10));
-```
-(b) MODIFY
-```sql
-ALTER TABLE relation_name MODIFY (field_1 new_data_type(size));
-```
-(c) DROP
-```sql
-ALTER TABLE relation_name DROP COLUMN field_name;
-```
-(d) RENAME
-```sql
-ALTER TABLE relation_name RENAME COLUMN old_field_name TO new_field_name;
-```
-### 3. DROP TABLE
-Used to permanently delete the structure and data of a table.
-```sql
-DROP TABLE relation_name;
-```
-### 4. RENAME
-Used to rename an existing database object.
-```sql
-RENAME TABLE old_relation_name TO new_relation_name;
-```
-### CONSTRAINTS
-Constraints are used to specify rules for the data in a table. If there is any violation between the constraint and the data action, the action is aborted by the constraint. It can be specified when the table is created (using CREATE TABLE) or after it is created (using ALTER TABLE).
-### 1. NOT NULL
-When a column is defined as NOT NULL, it becomes mandatory to enter a value in that column.
-Syntax:
-```sql
-CREATE TABLE Table_Name (
-  column_name data_type(size) NOT NULL
-);
-```
-### 2. UNIQUE
-Ensures that values in a column are unique.
-Syntax:
-```sql
-CREATE TABLE Table_Name (
-  column_name data_type(size) UNIQUE
-);
-```
-### 3. CHECK
-Specifies a condition that each row must satisfy.
-Syntax:
-```sql
-CREATE TABLE Table_Name (
-  column_name data_type(size) CHECK (logical_expression)
-);
-```
-### 4. PRIMARY KEY
-Used to uniquely identify each record in a table.
-Properties:
-Must contain unique values.
-Cannot be null.
-Should contain minimal fields.
-Syntax:
-```sql
-CREATE TABLE Table_Name (
-  column_name data_type(size) PRIMARY KEY
-);
-```
-### 5. FOREIGN KEY
-Used to reference the primary key of another table.
-Syntax:
-```sql
-CREATE TABLE Table_Name (
-  column_name data_type(size),
-  FOREIGN KEY (column_name) REFERENCES other_table(column)
-);
-```
-### 6. DEFAULT
-Used to insert a default value into a column if no value is specified.
-
-Syntax:
-```sql
-CREATE TABLE Table_Name (
-  col_name1 data_type,
-  col_name2 data_type,
-  col_name3 data_type DEFAULT 'default_value'
-);
-```
-
-**Question 1**
---
-Create a table named Orders with the following columns:
-
-OrderID as INTEGER
-OrderDate as TEXT
-CustomerID as INTEGER
-
-```
-CREATE TABLE Orders(
-OrderID INTEGER,
-OrderDate TEXT,
-CustomerID INTEGER
-);
-
-```
-
-**Output:**
-
-<img width="1273" height="782" alt="Screenshot 2026-11-19 211914" src="https://github.com/user-attachments/assets/cbb8b5ff-c9c6-4272-855a-5b2670797135" />
-
-
-**Question 2**
 ---
-Write an SQL query to add a new column email of type TEXT to the Student_details table, and ensure that this column cannot contain NULL values and make default value as 'Invalid'
-```
-ALTER TABLE Student_details
-ADD COLUMN email TEXT NOT NULL DEFAULT 'Invalid';
-```
 
-**Output:**
+# Scenario A: City Fitness Club Management
 
-<img width="1298" height="681" alt="Screenshot 2026-11-19 212046" src="https://github.com/user-attachments/assets/f4830a01-b3f2-4683-956d-13d4c1d96ebd" />
+**Business Context:**  
+FlexiFit Gym wants a database to manage its members, trainers, and fitness programs.
 
-**Question 3**
+**Requirements:**  
+- Members register with name, membership type, and start date.  
+- Each member can join multiple programs (Yoga, Zumba, Weight Training).  
+- Trainers assigned to programs; a program may have multiple trainers.  
+- Members may book personal training sessions with trainers.  
+- Attendance recorded for each session.  
+- Payments tracked for memberships and sessions.
+
+### ER Diagram:
+<img width="1600" height="827" alt="image" src="https://github.com/user-attachments/assets/8906b8d6-0358-47ea-952c-9fd304b55257" />
+<img width="1148" height="1444" alt="neww" src="https://github.com/user-attachments/assets/05770692-b061-43a8-ae18-6c8669a3953d" />
+
+
+
+
+### Entities and Attributes
+
+| Entity                       | Attributes (PK, FK)                                      | Notes                         |
+|------------------------------|---------------------------------------------------------|-------------------------------|
+| MEMBER                       | MEMBER_ID (PK), MEM_NAME, MEM_ADDRESS, MEM_START_DATE   | Stores member details         |
+| PROGRAMS                     | PROGRAM_ID (PK), PROGRAM_NAME                           | Stores gym program details    |
+| TRAINER                      | TRAINER_ID (PK), TRAINER_NAME, SPECIALIZED, TRAINER_NO  | Stores trainer details        |
+| PERSONAL_TRAINING_SESSIONS   | SESSION_ID (PK), MEMBER_ID (FK), TRAINER_ID (FK), SESSION_DATE | Stores training sessions |
+| ATTENDANCE                   | ATTENDANCE_ID (PK), SESSION_ID (FK), MEMBER_ID (FK)    | Records member attendance    |
+| PAYMENT                      | PAYMENT_ID (PK), MEMBER_ID (FK), AMOUNT, METHOD        | Stores payment details        |
+
+
+### Relationships and Constraints
+| Relationship                                  | Cardinality | Participation        | Notes                              |
+|-----------------------------------------------|-------------|----------------------|------------------------------------|
+| MEMBER — HAS — PROGRAMS                       | M:N         | Partial, Partial     | Members join gym programs          |
+| MEMBER — BOOKS — PERSONAL_TRAINING_SESSIONS   | 1:M         | Partial, Total       | Members book training sessions     |
+| PROGRAMS — HAS — TRAINER                      | M:N         | Partial, Partial     | Trainers handle gym programs       |
+| MEMBER — HAS — ATTENDANCE                     | 1:M         | Partial, Total       | Records member attendance          |
+| PERSONAL_TRAINING_SESSIONS — TRACKED — PAYMENT| 1:1         | Partial, Partial     | Tracks training session payments   |
+
+
+### Assumptions
+1)Each member has a unique member ID, even though it is not shown as an attribute in the diagram.
+
+2)Each trainer has a unique trainer ID, and each training session records the member, trainer, and session date.
+
+3)Each payment stores the amount and payment method and is associated with a member or training session as represented in the diagram.
+
 ---
-Create a table named Shipments with the following constraints:
-ShipmentID as INTEGER should be the primary key.
-ShipmentDate as DATE.
-SupplierID as INTEGER should be a foreign key referencing Suppliers(SupplierID).
-OrderID as INTEGER should be a foreign key referencing Orders(OrderID).
-```
-CREATE TABLE Shipments(
-ShipmentID INTEGER PRIMARY KEY,
-ShipmentDate DATE,
-SupplierID INTEGER,
-OrderID INTEGER,
-FOREIGN KEY(SupplierID)REFERENCES Suppliers(SupplierID)
-FOREIGN KEY(OrderID)REFERENCES Orders(OrderID)
-);
+
+# Scenario B: City Library Event & Book Lending System
+
+**Business Context:**  
+The Central Library wants to manage book lending and cultural events.
+
+**Requirements:**  
+- Members borrow books, with loan and return dates tracked.  
+- Each book has title, author, and category.  
+- Library organizes events; members can register.  
+- Each event has one or more speakers/authors.  
+- Rooms are booked for events and study.  
+- Overdue fines apply for late returns.
+
+### ER Diagram:
+<img width="1600" height="822" alt="image" src="https://github.com/user-attachments/assets/bb832b03-2537-4781-b3b8-08f8a2aaf121" />
+
+<img width="1066" height="1582" alt="image" src="https://github.com/user-attachments/assets/e26aba3e-12be-4532-9571-d494b57d36b0" />
 
 
+### Entities and Attributes
+| Entity | Attributes (PK, FK)                                      | Notes                         |
+|--------|-----------------------------------------------------------|-------------------------------|
+| MEMBER | MEMBER_ID (PK), NAME, EMAIL, PHONE                        | Stores member details         |
+| EVENT  | ID (PK), NAME, DEPT                                       | Stores event details          |
+| SPEAKER| SPEAKER_ID (PK), NAME, BIO, CONTACT                       | Stores speaker details        |
+| BOOKS  | BOOK_ID (PK), TITLE, AUTHOR, PUB_YEAR                      | Stores library book details   |
+| ROOM   | ROOM_ID (PK), ROOM_NAME, CAPACITY, TYPE                   | Stores room details           |
+| FINE   | FINE_ID (PK), AMOUNT, FINE_DATE, STATUS                   | Stores fine details           |
 
-```
+### Relationships and Constraints
+| Relationship       | Cardinality | Participation    | Notes                                  |
+|--------------------|-------------|------------------|----------------------------------------|
+| MEMBER — REGISTER — EVENT | M:N   | Partial, Partial | Members can register for multiple events |
+| MEMBER — BORROWS — BOOKS | M:N   | Partial, Partial | Members can borrow multiple books       |
+| EVENT — HAS — SPEAKER    | 1:M   | Partial, Total   | An event can have multiple speakers     |
+| MEMBER — BOOKED IN — ROOM| M:N   | Partial, Partial | Members book rooms for events           |
+| BOOKS — OVERDUE — FINE   | 1:1   | Partial, Partial | An overdue book may generate a fine     |
 
-**Output:**
+### Assumptions
+ 1)Each member is identified by a unique MEMBER_ID.
+ 
+ 2)Each event has a unique ID and can have multiple speakers.
+ 
+ 3)Members can borrow books and register for events.
+ 
+ 4)Rooms have a name, capacity, and type for booking purposes.
 
-<img width="1282" height="693" alt="Screenshot 2026-11-19 212311" src="https://github.com/user-attachments/assets/21eaec99-ce08-447f-b42b-fe4f3779ba0d" />
-
-
-**Question 4**
 ---
-Write a SQL query to add a column named Date_of_birth as Date in the Student_details table.
 
-```
-alter table Student_details
-add Date_of_birth  Date;
-```
+# Scenario C: Restaurant Table Reservation & Ordering
 
-**Output:**
+**Business Context:**  
+A popular restaurant wants to manage reservations, orders, and billing.
 
-<img width="1302" height="787" alt="Screenshot 2026-11-19 212441" src="https://github.com/user-attachments/assets/cf4c1b9e-597c-42a6-9bf9-43f2682d5056" />
+**Requirements:**  
+- Customers can reserve tables or walk in.  
+- Each reservation includes date, time, and number of guests.  
+- Customers place food orders linked to reservations.  
+- Each order contains multiple dishes; dishes belong to categories (starter, main, dessert).  
+- Bills generated per reservation, including food and service charges.  
+- Waiters assigned to serve reservations.
 
-
-**Question 5**
----
-Insert the following employees into the Employee table:
-
-EmployeeID  Name        Position    Department  Salary
-----------  ----------  ----------  ----------  ----------
-2           John Smith  Developer   IT          75000
-3           Anna Bell   Designer    Marketing   68000
-
-```
-INSERT INTO Employee
-(EmployeeID,Name,Position,Department,Salary)
-values('2','John Smith','Developer','IT','75000'),
-      ('3','Anna Bell','Designer','Marketing','68000');
-
-```
-
-**Output:**
-
-<img width="1276" height="782" alt="Screenshot 2026-11-19 212610" src="https://github.com/user-attachments/assets/f45f0c96-62b7-44fd-ae1b-42edcb8c639c" />
-
-**Question 6**
----
-Insert a student with RollNo 201, Name David Lee, Gender M, Subject Physics, and MARKS 92 into the Student_details table.
-
-```
-INSERT into Student_details(RollNo,Name,Gender,Subject,MARKS)
-VALUES(201,'David Lee','M','Physics',92);
-```
-
-**Output:**
-
-<img width="1291" height="676" alt="Screenshot 2026-11-19 212748" src="https://github.com/user-attachments/assets/b8f567d8-6326-4e66-8344-573a642bdad1" />
+### ER Diagram:
+<img width="1600" height="827" alt="image" src="https://github.com/user-attachments/assets/23a59955-019b-4de1-acf9-4579c085190f" />
+<img width="1081" height="1600" alt="image" src="https://github.com/user-attachments/assets/ece15362-a6ed-4dc0-bc8c-8e7f547fa337" />
 
 
-**Question 7**
----
-Create a table named Products with the following constraints:
-
-ProductID should be the primary key.
-ProductName should be NOT NULL.
-Price is of real datatype and should be greater than 0.
-Stock is of integer datatype and should be greater than or equal to 0.
-```
-CREATE TABLE Products(
-ProductID primary key,
-ProductName NOT NULL,
-Price real check(Price>0),
-Stock integer check(Stock>=0)
-);
+### Entities and Attributes
+| Entity       | Attributes (PK, FK)                                              | Notes                          |
+|--------------|------------------------------------------------------------------|--------------------------------|
+| CUSTOMER     | CUSTOMER_ID (PK), NAME, PHONE, EMAIL                             | Stores customer details        |
+| RESERVATION  | RESERVATION_ID (PK), CUSTOMER_ID (FK), DATE, TIME, NUM_GUESTS    | Stores reservation details     |
+| ORDER        | ORDER_ID (PK), RESERVATION_ID (FK), ORDER_DATE, STATUS           | Stores order details           |
+| ORDER_ITEM   | ORDER_ITEM_ID (PK), ORDER_ID (FK), QUANTITY, PRICE               | Stores ordered item details    |
+| BILL         | BILL_ID (PK), RESERVATION_ID (FK), TOTAL_AMOUNT, PAYMENT_METHOD, BILL_DATE | Stores billing details |
+| WAITERS      | WAITER_ID (PK), NAME, PHONE                                      | Stores waiter details          |
 
 
-```
+### Relationships and Constraints
 
-**Output:**
+| Relationship                  | Cardinality | Participation    | Notes                                  |
+|-------------------------------|-------------|------------------|----------------------------------------|
+| CUSTOMER — MAKES — RESERVATION| 1:M         | Partial, Total   | A customer can make multiple reservations |
+| RESERVATION — PLACES — ORDER  | 1:M         | Partial, Total   | A reservation can have multiple orders |
+| ORDER — CONTAINS — ORDER_ITEM | 1:M         | Partial, Total   | An order contains multiple order items |
+| RESERVATION — HAS — BILL      | 1:1         | Partial, Total   | Each reservation has a bill            |
+| WAITERS — SERVERS — RESERVATION| M:N        | Partial, Partial | Waiters serve reservations             |
+| ORDER — CONNECTED TO — BILL   | M:1         | Partial, Partial | Orders are included in a bill          |
 
-<img width="1250" height="700" alt="Screenshot 2026-11-19 213002" src="https://github.com/user-attachments/assets/ad94963a-32f7-45c1-8081-8f004482f7ea" />
+### Assumptions
+  1)Each customer has a unique CUSTOMER_ID.
+  
+  2)Each reservation has a unique RESERVATION_ID and belongs to one customer.
+  
+  3)A reservation can contain multiple orders, and each order contains multiple order items.
+  
+  4)Each order item records its quantity and price.
 
+## Instructions for Students
 
-**Question 8**
----
-Create a new table named products with the following specifications:
-product_id as INTEGER and primary key.
-product_name as TEXT and not NULL.
-list_price as DECIMAL (10, 2) and not NULL.
-discount as DECIMAL (10, 2) with a default value of 0 and not NULL.
-A CHECK constraint at the table level to ensure:
-list_price is greater than or equal to discount
-discount is greater than or equal to 0
-list_price is greater than or equal to 0
-
-```
-CREATE TABLE products(
-product_id INTEGER PRIMARY KEY,
-product_name TEXT NOT NULL,
-list_price DECIMAL(10,2) NOT NULL CHECK((list_price>=discount) and (list_price>=0)),
-discount DECIMAL(10,2) DEFAULT 0 NOT NULL CHECK(discount>=0));
-
-```
-
-**Output:**
-
-<img width="1300" height="730" alt="Screenshot 2026-11-19 213207" src="https://github.com/user-attachments/assets/5f532fa6-c601-412d-ad92-bc004a7e8c9b" />
-
-**Question 9**
----
-Create a table named Orders with the following constraints:
-OrderID as INTEGER should be the primary key.
-OrderDate as DATE should be not NULL.
-CustomerID as INTEGER should be a foreign key referencing Customers(CustomerID).
-
-```
-CREATE TABLE Orders(
-OrderID INTEGER PRIMARY KEY,
-OrderDate DATE NOT NULL,
-CustomerID INTEGER,
-FOREIGN KEY(CustomerID)REFERENCES Customers(CustomerID)
-);
-
-```
-
-**Output:**
-
-<img width="1276" height="717" alt="Screenshot 2026-11-19 213358" src="https://github.com/user-attachments/assets/3194401c-5aca-4849-8cb1-0076c42c497c" />
-
-
-**Question 10**
----
-Insert all employees from Former_employees into Employee
-
-Table attributes are EmployeeID, Name, Department, Salary
-
-```
-INSERT INTO Employee (EmployeeID, Name, Department, Salary)
-SELECT EmployeeID, Name, Department, Salary
-FROM Former_employees;
-
-```
-
-**Output:**
-
-<img width="1246" height="712" alt="Screenshot 2026-11-19 213601" src="https://github.com/user-attachments/assets/38887bdc-7397-4f36-be9a-9b72c6933512" />
-
-
-
-## RESULT
-Thus, the SQL queries to implement different types of constraints and DDL commands have been executed successfully.
+1. Complete **all three scenarios** (A, B, C).  
+2. Identify entities, relationships, and attributes for each.  
+3. Draw ER diagrams using **draw.io / diagrams.net** or hand-drawn & scanned.  
+4. Fill in all tables and assumptions for each scenario.  
+5. Export the completed Markdown (with diagrams) as **a single PDF**
